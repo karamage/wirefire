@@ -1,0 +1,33 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, macos-15]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test
+        run: Scripts/test.sh
+      - name: Fuzz
+        run: WIREFIRE_FUZZ=100 Scripts/test.sh RobustnessTests
+  app:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check translations
+        run: python3 Scripts/check-localization.py
+      - name: Build the universal app
+        run: UNIVERSAL=1 Scripts/build-app.sh
+      - run: ditto -c -k --keepParent dist/Wirefire.app Wirefire.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Wirefire
+          path: Wirefire.zip

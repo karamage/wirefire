@@ -1,0 +1,12 @@
+.build/
+dist/
+.swiftpm/
+.DS_Store
+*.xcodeproj
+xcuserdata/
+# Captures and TLS secrets are private. The ones below are synthetic.
+*.pcap
+*.pcapng
+*.keys
+!Resources/Sample.pcapng
+!Tests/WireCoreTests/Fixtures/*
