@@ -102,13 +102,13 @@ public actor CaptureEngine {
         let buffer = pending
         let consumed = try buffer.withUnsafeBytes { raw in
             try parser.parse(raw, from: 0) { event in
-                handle(event) { p in store(UnsafeRawBufferPointer(rebasing: raw[p.offset..<p.offset + p.capturedLength])) }
+                handle(event) { p in store(buffer[p.offset..<p.offset + p.capturedLength]) }
             }
         }
         pending.removeFirst(consumed)
     }
 
-    private func store(_ bytes: UnsafeRawBufferPointer) -> (UInt32, UInt64) {
+    private func store(_ bytes: ArraySlice<UInt8>) -> (UInt32, UInt64) {
         if let last = chunks.last, last.capacity - last.used >= bytes.count {
             return (UInt32(chunks.count - 1), UInt64(last.append(bytes)))
         }
